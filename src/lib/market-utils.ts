@@ -35,54 +35,26 @@ export const SESSION_CONFIGS: Record<MarketSessionType, { label: string; classNa
 };
 
 /**
- * 助手函数：将当前 UTC 时间或传入日期转换到 America/New_York (美东时间)
+ * 助手函数：将当前时间或传入日期安全地转换到 America/New_York (美东时间)
+ * 采用 timezone-agnostic 的 toLocaleString 转化法，防本地时区与 locale 干扰
  */
 export function getETDateTime(date: Date = new Date()) {
-  const formatter = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York",
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-    hour: "numeric",
-    minute: "numeric",
-    second: "numeric",
-    hour12: false,
-  });
-
-  const parts = formatter.formatToParts(date);
-  const partMap = parts.reduce((acc, part) => {
-    acc[part.type] = part.value;
-    return acc;
-  }, {} as Record<string, string>);
-
-  const year = parseInt(partMap.year, 10);
-  const month = parseInt(partMap.month, 10);
-  const day = parseInt(partMap.day, 10);
-  const hour = parseInt(partMap.hour, 10);
-  const minute = parseInt(partMap.minute, 10);
-
-  // 获取美东时间的星期几 (0-6，0为周日)
-  const weekdayFormatter = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York",
-    weekday: "short",
-  });
-  const weekdayShort = weekdayFormatter.format(date);
-  const weekdayMap: Record<string, number> = {
-    Sun: 0,
-    Mon: 1,
-    Tue: 2,
-    Wed: 3,
-    Thu: 4,
-    Fri: 5,
-    Sat: 6,
+  const etString = date.toLocaleString("en-US", { timeZone: "America/New_York" });
+  const cleanEtString = etString.replace(/[\u202f\u00a0]/g, " ");
+  const etDate = new Date(cleanEtString);
+  return {
+    year: etDate.getFullYear(),
+    month: etDate.getMonth() + 1,
+    day: etDate.getDate(),
+    hour: etDate.getHours(),
+    minute: etDate.getMinutes(),
+    dayOfWeek: etDate.getDay(),
   };
-  const dayOfWeek = weekdayMap[weekdayShort] !== undefined ? weekdayMap[weekdayShort] : date.getDay();
-
-  return { year, month, day, hour, minute, dayOfWeek };
 }
 
 /**
  * 判定当前美东时间的市场状态
+ * 对美股资产自动扣除 15 分钟的 Twelve Data 免费 API 延迟，确保 UI 状态标签和数据在时间轴上精确对齐
  */
 export function getCurrentMarketSession(symbol: string, assetCategory: AssetCategory): MarketSessionInfo {
   if (assetCategory === "crypto") {
@@ -93,33 +65,40 @@ export function getCurrentMarketSession(symbol: string, assetCategory: AssetCate
     };
   }
 
-  const { hour, minute, dayOfWeek } = getETDateTime();
-  const totalMinutes = hour * 60 + minute;
+  // 美股由于使用免费 API，数据存在 15 分钟以上的延迟。为了让盘态标签与 K 线图数据匹配，我们把当前判定时间向前推 15 分钟
+  const now = new Date(Date.now() - 15 * 60 * 1000);
+  const etString = now.toLocaleString("en-US", { timeZone: "America/New_York" });
+  const cleanEtString = etString.replace(/[\u202f\u00a0]/g, " ");
+  const etDate = new Date(cleanEtString);
+  const currentETDay = etDate.getDay(); // 0 是周日，6 是周六
+  const currentETHour = etDate.getHours();
+  const currentETMinute = etDate.getMinutes();
+  const currentETTotalMinutes = currentETHour * 60 + currentETMinute;
 
   // 周六休市
-  if (dayOfWeek === 6) {
+  if (currentETDay === 6) {
     return { session: "closed", ...SESSION_CONFIGS.closed };
   }
 
   // 周日休市，但 20:00 开启夜盘
-  if (dayOfWeek === 0) {
-    if (hour >= 20) {
+  if (currentETDay === 0) {
+    if (currentETHour >= 20) {
       return { session: "overnight", ...SESSION_CONFIGS.overnight };
     }
     return { session: "closed", ...SESSION_CONFIGS.closed };
   }
 
   // 周五晚上 20:00 之后休市，无夜盘
-  if (dayOfWeek === 5 && hour >= 20) {
+  if (currentETDay === 5 && currentETHour >= 20) {
     return { session: "closed", ...SESSION_CONFIGS.closed };
   }
 
   // 判定常规工作日的交易时段
-  if (totalMinutes >= 4 * 60 && totalMinutes < 9 * 60 + 30) {
+  if (currentETTotalMinutes >= 4 * 60 && currentETTotalMinutes < 9 * 60 + 30) {
     return { session: "pre", ...SESSION_CONFIGS.pre };
-  } else if (totalMinutes >= 9 * 60 + 30 && totalMinutes < 16 * 60) {
+  } else if (currentETTotalMinutes >= 9 * 60 + 30 && currentETTotalMinutes < 16 * 60) {
     return { session: "regular", ...SESSION_CONFIGS.regular };
-  } else if (totalMinutes >= 16 * 60 && totalMinutes < 20 * 60) {
+  } else if (currentETTotalMinutes >= 16 * 60 && currentETTotalMinutes < 20 * 60) {
     return { session: "after", ...SESSION_CONFIGS.after };
   } else {
     // 20:00 - 04:00 (夜盘)

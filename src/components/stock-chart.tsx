@@ -5,7 +5,7 @@ import { init, dispose, Chart, registerOverlay } from "klinecharts";
 import type { TwelveDataValue, KLineInterval, DrawingToolType, AssetCategory } from "@/lib/types";
 import { INTERVAL_OPTIONS } from "@/lib/types";
 import { ChartTools } from "./chart-tools";
-import { getMarketSessionFromETString, getCurrentMarketSession } from "@/lib/market-utils";
+import { getMarketSessionFromETString, getCurrentMarketSession, MarketSessionType, SESSION_CONFIGS } from "@/lib/market-utils";
 
 // ============================================================
 // 自定义 Overlay 注册 — 彻底打通交互
@@ -664,6 +664,18 @@ export const StockChart = forwardRef<StockChartRef, StockChartProps>(
             setError(null);
             setShowCacheWarning(false);
 
+            // 根据返回的最新的 K 线数据，更新顶部的交易时段状态标签，以对齐 15分钟延迟数据
+            if (klineData.length > 0) {
+              const latest = klineData[klineData.length - 1];
+              if (latest.marketSession) {
+                const sessionType = latest.marketSession as MarketSessionType;
+                setMarketSession({
+                  session: sessionType,
+                  ...SESSION_CONFIGS[sessionType]
+                });
+              }
+            }
+
             // 计算最新价和涨跌幅并更新 React 状态
             if (klineData.length >= 2) {
               const latest = klineData[klineData.length - 1];
@@ -697,6 +709,15 @@ export const StockChart = forwardRef<StockChartRef, StockChartProps>(
                     setLastPrice({
                       close: latest.close.toFixed(2),
                       change: parseFloat(change.toFixed(2)),
+                    });
+                  }
+
+                  // 根据缓存的最新的 K 线数据，同步更新顶部的交易时段状态标签
+                  if (latest && latest.marketSession) {
+                    const sessionType = latest.marketSession as MarketSessionType;
+                    setMarketSession({
+                      session: sessionType,
+                      ...SESSION_CONFIGS[sessionType]
                     });
                   }
                   return;
