@@ -1,26 +1,361 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================
+   Shadcn 主题变量 — 深邃科技暗蓝色调
+   ============================================================ */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* 液态玻璃专用色彩变量 */
+  --color-glass-bg: var(--glass-bg);
+  --color-glass-border: var(--glass-border);
+  --color-glass-highlight: var(--glass-highlight);
+  --color-stock-up: var(--stock-up);
+  --color-stock-down: var(--stock-down);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ============================================================
+   根 :root 变量 — 强制暗黑模式（科技暗蓝底色）
+   ============================================================ */
+:root {
+  --background: oklch(0.11 0.015 260);
+  --foreground: oklch(0.93 0.01 250);
+  --card: oklch(0.15 0.018 258);
+  --card-foreground: oklch(0.93 0.01 250);
+  --popover: oklch(0.14 0.02 260);
+  --popover-foreground: oklch(0.93 0.01 250);
+  --primary: oklch(0.68 0.16 250);
+  --primary-foreground: oklch(0.98 0.005 250);
+  --secondary: oklch(0.22 0.02 255);
+  --secondary-foreground: oklch(0.88 0.01 250);
+  --muted: oklch(0.20 0.015 258);
+  --muted-foreground: oklch(0.60 0.01 250);
+  --accent: oklch(0.25 0.03 260);
+  --accent-foreground: oklch(0.93 0.01 250);
+  --destructive: oklch(0.65 0.22 25);
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 10%);
+  --ring: oklch(0.68 0.16 250);
+  --chart-1: oklch(0.68 0.16 250);
+  --chart-2: oklch(0.72 0.18 170);
+  --chart-3: oklch(0.65 0.15 300);
+  --chart-4: oklch(0.78 0.12 80);
+  --chart-5: oklch(0.70 0.20 30);
+  --radius: 0.75rem;
+
+  /* 液态玻璃色彩 */
+  --glass-bg: oklch(0.18 0.02 258 / 40%);
+  --glass-border: oklch(1 0 0 / 10%);
+  --glass-highlight: oklch(1 0 0 / 5%);
+
+  /* 股票涨跌色 */
+  --stock-up: oklch(0.72 0.19 155);
+  --stock-down: oklch(0.65 0.22 25);
+
+  /* Sidebar */
+  --sidebar: oklch(0.13 0.015 260);
+  --sidebar-foreground: oklch(0.93 0.01 250);
+  --sidebar-primary: oklch(0.68 0.16 250);
+  --sidebar-primary-foreground: oklch(0.98 0.005 250);
+  --sidebar-accent: oklch(0.20 0.02 255);
+  --sidebar-accent-foreground: oklch(0.93 0.01 250);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.68 0.16 250);
+}
+
+/* ============================================================
+   基础层
+   ============================================================ */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ============================================================
+   液态玻璃 SVG 滤镜 — 用于制造液体边缘融合效果
+   嵌入在 layout.tsx 的 <body> 内
+   ============================================================ */
+
+/* ============================================================
+   .liquid-glass — 核心毛玻璃 + 偏光高光类
+   ============================================================ */
+.liquid-glass {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 1.25rem;
+  backdrop-filter: blur(24px) saturate(1.6) brightness(1.1);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6) brightness(1.1);
+  box-shadow:
+    /* 外部柔和的果冻阴影 */
+    0 8px 32px oklch(0 0 0 / 25%),
+    0 2px 8px oklch(0 0 0 / 15%),
+    /* 内部偏光高光 — 顶部一道微弱白色光泽 */
+    inset 0 1px 0 oklch(1 0 0 / 12%),
+    inset 0 -1px 0 oklch(0 0 0 / 8%);
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 偏光高光伪元素 — 模拟液体反射光斑 */
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(
+    180deg,
+    oklch(1 0 0 / 8%) 0%,
+    oklch(1 0 0 / 3%) 40%,
+    transparent 100%
+  );
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 液态玻璃悬浮弹簧效果 */
+.liquid-glass:hover {
+  box-shadow:
+    0 12px 48px oklch(0 0 0 / 30%),
+    0 4px 16px oklch(0 0 0 / 20%),
+    inset 0 1px 0 oklch(1 0 0 / 16%),
+    inset 0 -1px 0 oklch(0 0 0 / 10%);
+  border-color: oklch(1 0 0 / 15%);
+  transform: translateY(-2px);
+}
+
+/* ============================================================
+   .liquid-glass-subtle — 更轻的玻璃效果，用于嵌套卡片
+   ============================================================ */
+.liquid-glass-subtle {
+  position: relative;
+  background: oklch(1 0 0 / 4%);
+  border: 1px solid oklch(1 0 0 / 6%);
+  border-radius: 1rem;
+  backdrop-filter: blur(12px) saturate(1.3);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  box-shadow:
+    0 4px 16px oklch(0 0 0 / 15%),
+    inset 0 1px 0 oklch(1 0 0 / 8%);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ============================================================
+   背景流体渐变动画
+   ============================================================ */
+.fluid-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #07070a;
+}
+
+/* 流体光球 — 缓慢飘动的渐变色球 */
+.fluid-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px); /* 增大模糊范围，营造极致梦幻透光感 */
+  opacity: 0.55;       /* 微调不透明度 */
+  animation: orb-drift 22s ease-in-out infinite alternate;
+}
+
+.fluid-orb:nth-child(1) {
+  width: 650px;
+  height: 650px;
+  background: radial-gradient(circle, #1e1b4b 0%, rgba(30, 27, 75, 0) 75%);
+  top: -15%;
+  left: -10%;
+  animation-duration: 24s;
+}
+
+.fluid-orb:nth-child(2) {
+  width: 550px;
+  height: 550px;
+  background: radial-gradient(circle, #0f172a 0%, rgba(15, 23, 42, 0) 75%);
+  top: 45%;
+  right: -15%;
+  animation-duration: 30s;
+  animation-delay: -6s;
+}
+
+.fluid-orb:nth-child(3) {
+  width: 450px;
+  height: 450px;
+  background: radial-gradient(circle, #3b0764 0%, rgba(59, 7, 100, 0) 75%);
+  bottom: -10%;
+  left: 25%;
+  animation-duration: 20s;
+  animation-delay: -12s;
+}
+
+.fluid-orb:nth-child(4) {
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, #1e293b 0%, rgba(30, 41, 59, 0) 75%);
+  top: 15%;
+  left: 45%;
+  animation-duration: 28s;
+  animation-delay: -18s;
+}
+
+@keyframes orb-drift {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(50px, -40px) scale(1.1);
+  }
+  66% {
+    transform: translate(-30px, 30px) scale(0.95);
+  }
+  100% {
+    transform: translate(40px, -15px) scale(1.05);
+  }
+}
+
+/* ============================================================
+   弹簧动效工具类
+   ============================================================ */
+.spring-bounce {
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.spring-bounce:active {
+  transform: scale(0.96);
+}
+
+/* ============================================================
+   搜索结果下拉的滑入动画
+   ============================================================ */
+.search-dropdown-enter {
+  animation: slide-down-spring 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes slide-down-spring {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ============================================================
+   画图工具栏按钮效果
+   ============================================================ */
+.drawing-tool-btn {
+  position: relative;
+  padding: 0.5rem;
+  border-radius: 0.625rem;
+  background: oklch(1 0 0 / 5%);
+  border: 1px solid oklch(1 0 0 / 8%);
+  color: oklch(0.7 0 0);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.drawing-tool-btn:hover {
+  background: oklch(1 0 0 / 10%);
+  color: oklch(0.9 0 0);
+  transform: translateY(-1px);
+}
+
+.drawing-tool-btn.active {
+  background: oklch(0.68 0.16 250 / 20%);
+  border-color: oklch(0.68 0.16 250 / 40%);
+  color: oklch(0.78 0.14 250);
+  box-shadow: 0 0 12px oklch(0.68 0.16 250 / 15%);
+}
+
+/* ============================================================
+   滚动条美化
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: oklch(1 0 0 / 12%);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: oklch(1 0 0 / 20%);
+}
+
+/* ============================================================
+   K线图表容器 — 确保透明背景
+   ============================================================ */
+.kline-chart-container {
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+}
+
+/* 覆盖 klinecharts 的默认背景 */
+.kline-chart-container canvas {
+  border-radius: 0.75rem;
 }
